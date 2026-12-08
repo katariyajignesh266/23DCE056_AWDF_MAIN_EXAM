@@ -1,0 +1,51 @@
+# MediSlot verification run
+Date: 2026-12-08
+Backend: npm test (real MongoDB test database)
+Result: 18 passed, 0 failed, 0 skipped; duration 65.34 seconds.
+
+✔ exact collection names, timestamps and unique partial slot index (246.8502ms)
+✔ registration forces patient, lowercases email and stores an excluded bcrypt hash (680.1562ms)
+✔ duplicate email maps to 409 and schema validation to a safe 400 list (656.5911ms)
+✔ patient and doctor logins issue one-hour signed claims; incorrect password returns 401 (1248.798ms)
+✔ missing, invalid and expired sessions receive 401 (44.3193ms)
+✔ protected actions enforce roles and unknown routes return structured 404 (50.3265ms)
+✔ booking validation rejects bad calendar days, identifiers, slots and visit types (79.4225ms)
+✔ unavailable or unknown doctor returns 400 (20.9459ms)
+✔ video booking ignores supplied fee, status and patient identity and stores UTC midnight (32.0296ms)
+✔ duplicate slot returns a safe 409, non-owner cancellation returns 403 (52.0647ms)
+✔ cancellation releases a slot and its response contains doctor details (79.6731ms)
+✔ status advances one stage only, rejecting skips, repeats, reversal and terminal changes (123.923ms)
+✔ eight concurrent bookings for one slot produce one 201 and seven 409s (50.762ms)
+✔ all eight slots are accepted; omitted visitType defaults to in-person (124.1001ms)
+✔ my list isolates owner, sorts dates descending and populates name and specialization (10.558ms)
+✔ invalid path identifiers and missing appointments return safe 400 and 404 (19.7488ms)
+✔ listener is registered once and a malformed internal event is contained (2.7521ms)
+✔ doctor list MISS/HIT, update invalidation, fresh availability and 60-second expiry (60179.1885ms)
+ℹ tests 18
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ duration_ms 65342.9274
+
+Frontend: Chromium browser walkthrough with real local API and MongoDB-backed data.
+Result: 17 passed.
+
+PASS Unauthenticated booking route redirects to login
+PASS Incorrect credentials produce a visible sign-in error
+PASS Patient registration signs in and retrieves the real empty list
+PASS Patient cannot open DoctorPanel or download its chunk
+PASS Unavailable doctor disabled; regular and rounded video fee update immediately
+PASS Booking renders the appointment number returned by the API
+PASS Duplicate booking displays the server conflict message
+PASS Cancellation maps appointment number to database ID and updates the card without another list GET
+PASS Loading state visible while the real appointment request is delayed
+PASS Combined status and type filters apply locally with zero additional requests
+PASS A failed list request shows the prescribed error; Retry recovers using the API
+PASS Patient dashboard fits a 375-pixel viewport
+PASS Real API 401 clears the session and redirects to login
+PASS A valid three-second test session signs out automatically at expiry
+PASS Doctor login downloads the chunk once; the panel advances a real checked-in visit
+PASS Doctor cannot open patient booking; explicit logout clears access
+PASS No uncaught browser exceptions during the tested flows
+
+Final verification rerun after the Mongoose returnDocument option change: 18/18 passed, 0 failed, 0 skipped; 64.80 seconds. The test output confirmed booking cancellation, forward status updates and cache invalidation/expiry again.

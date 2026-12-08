@@ -32,7 +32,7 @@ router.get('/my', authorize('patient'), async (req, res) => {
 router.patch('/:id/cancel', authorize('patient'), async (req, res) => {
   const appointment = await Appointment.findOneAndUpdate(
     { _id: req.params.id, patientId: req.user.id, status: 'booked' },
-    { $set: { status: 'cancelled' } }, { new: true, runValidators: true }
+    { $set: { status: 'cancelled' } }, { returnDocument: 'after', runValidators: true }
   ).populate('doctorId', 'name specialization');
   if (appointment) return res.json({ success: true, appointment });
   const existing = await Appointment.findById(req.params.id).select('patientId');
@@ -48,7 +48,7 @@ router.patch('/:id/status', authorize('doctor'), async (req, res) => {
   const index = stages.indexOf(requested);
   if (index < 1) return res.status(400).json({ success: false, message: 'Choose the next visit status.' });
   const appointment = await Appointment.findOneAndUpdate(
-    { _id: req.params.id, status: stages[index - 1] }, { $set: { status: requested } }, { new: true, runValidators: true }
+    { _id: req.params.id, status: stages[index - 1] }, { $set: { status: requested } }, { returnDocument: 'after', runValidators: true }
   );
   if (appointment) return res.json({ success: true, appointment });
   if (!await Appointment.exists({ _id: req.params.id })) {

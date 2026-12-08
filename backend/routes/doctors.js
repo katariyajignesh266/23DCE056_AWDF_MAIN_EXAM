@@ -24,7 +24,7 @@ router.patch('/:id', authGuard, authorize('doctor'), async (req, res) => {
   if (typeof isAvailable !== 'boolean') {
     return res.status(400).json({ success: false, message: 'Send isAvailable as true or false.' });
   }
-  const doctor = await Doctor.findByIdAndUpdate(req.params.id, { $set: { isAvailable } }, { new: true, runValidators: true });
+  const doctor = await Doctor.findByIdAndUpdate(req.params.id, { $set: { isAvailable } }, { returnDocument: 'after', runValidators: true });
   if (!doctor) return res.status(404).json({ success: false, message: 'Doctor not found.' });
   revision++;
   cache.del(key);

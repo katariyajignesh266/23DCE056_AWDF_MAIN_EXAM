@@ -1,0 +1,9 @@
+# Production bundle measurements
+Date: 2026-12-08
+Method: npm run build before and after enabling React.lazy for DoctorPanel; inspect generated production assets.
+
+Eager baseline: index-fVS3qR6y.js = 277,234 bytes. The route component was in the main bundle.
+Lazy final: index-CrrUg96r.js = 277,165 bytes; DoctorPanel-DpgC_nkE.js = 1,491 bytes, requested only when the doctor route opened.
+Final Vite output: main gzip 87.78 kB; deferred DoctorPanel gzip 0.71 kB.
+Observed browser Slow 3G profile: 400 kbps up/down, 400 ms latency. Login API: 477 ms; deferred DoctorPanel chunk: 437 ms on doctor-route navigation.
+The main bundle is only 69 bytes smaller after splitting. Code splitting's measured benefit is the separate, deferred doctor-panel request, not a meaningful reduction in shared main-code size.
